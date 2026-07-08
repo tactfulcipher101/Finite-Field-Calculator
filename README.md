@@ -1,66 +1,76 @@
-## Foundry
+```markdown
+# Finite Field Calculator — Solidity
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Solidity contract implementing finite field arithmetic (add, subtract, multiply, divide, exponentiate, inverse) over F_17. Built with Foundry.
 
-Foundry consists of:
+## What's in here
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+`src/FiniteFieldCalculator.sol` — six functions, all working mod 17:
 
-## Documentation
+- `add(a, b)` — (a + b) mod P
+- `sub(a, b)` — (a - b) mod P, uses additive inverse so it doesn't underflow
+- `mul(a, b)` — (a * b) mod P
+- `pow(base, exp)` — square-and-multiply exponentiation
+- `inv(a)` — modular inverse via Fermat's Little Theorem (a^(P-2) mod P)
+- `div(a, b)` — a * inv(b)
+
+P is hardcoded to 17.
+
+## Structure
+
+```
+contracts/
+
+├── foundry.toml
+
+├── lib/
+
+├── src/FiniteFieldCalculator.sol
+
+├── test/FiniteFieldCalculator.t.sol
+
+└── script/DeployFiniteFieldCalculator.s.sol
+```
+
+## Build
+
+```shell
+forge build
+```
+
+## Test
+
+```shell
+forge test -vv
+```
+
+Just the fuzz tests:
+
+```shell
+forge test --match-test testFuzz -vvvv
+```
+
+## Deploy locally
+
+```shell
+anvil
+```
+
+in another terminal:
+
+```shell
+forge script script/DeployFiniteFieldCalculator.s.sol \
+  --rpc-url http://127.0.0.1:8545 \
+  --broadcast
+```
+
+## Checked by hand
+
+- `inv(3) = 6` → 3 × 6 = 18 = 1 mod 17
+- `pow(3, 5) = 5` → 3^5 = 243 = 14×17 + 5
+- `sub(5, 9) = 13` → going back 9 from 5 wraps to 17 - 4 = 13
+
+## Docs
 
 https://book.getfoundry.sh/
-
-## Usage
-
-### Build
-
-```shell
-$ forge build
-```
-
-### Test
-
-```shell
-$ forge test
-```
-
-### Format
-
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
 ```
